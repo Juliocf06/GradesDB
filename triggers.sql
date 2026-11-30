@@ -173,26 +173,24 @@ END//
 
 DELIMITER ;
 
--- EJERCICIO3: Validar que un grado no pueda tener más de 240 créditos en total sumando todas sus asignaturas.
-CREATE OR REPLACE TRIGGER t_degrees_240
+-- EJERCICIO3: un grado no puede superar los 240 créditos sumando sus asignaturas
+CREATE OR REPLACE TRIGGER t_biu_subjects_credits_240
 BEFORE INSERT OR UPDATE ON subjects
 FOR EACH ROW
 BEGIN
     DECLARE v_total INT;
 
-    -- Créditos de las otras asignaturas
+    -- Créditos de las otras asignaturas del grado
     SELECT COALESCE(SUM(credits), 0) INTO v_total
     FROM subjects
-    WHERE degree_id = NEW.degree_id AND subject_id <> NEW.subject_id
+    WHERE degree_id = NEW.degree_id AND subject_id <> NEW.subject_id;
 
-    -- Sumo los créditos de los cambios
-    IF v_total + NEW.credits >240 THEN
-    SIGNAL SQLSTATE "45000"
-        SET MESSAGE_TEXT "El grado no puede superar los 240 créditos en total";
+    -- Se suman los créditos de la asignatura nueva o modificada
+    IF v_total + NEW.credits > 240 THEN
+        SIGNAL SQLSTATE '45000'
+            SET MESSAGE_TEXT = 'El grado no puede superar los 240 créditos en total';
     END IF;
 END//
-
-DELIMITER //
 
 -- Un alumno no puede estar matriculado en más de 60 créditos por año académico. El año está en groups, así que se calcula a partir de los grupos del alumno.
 CREATE OR REPLACE TRIGGER t_biu_group_enrollments_credits

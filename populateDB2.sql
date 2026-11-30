@@ -1,10 +1,11 @@
 --
 -- Autor: David Ruiz
--- Fecha: Enero 2026
--- Descripción: Datos adicionales para GradesDB para cubrir consultas de L3
---              Este script añade datos sin borrar los existentes de populateDB.sql
+-- Fecha: Octubre de 2026
+-- Descripción: Datos adicionales para grades_db para cubrir consultas de L3
+--              Este script añade datos sin borrar los existentes de populate_db.sql
+-- Se incluye en: iissi1/labs/AN-B
 --
-USE GradesDB;
+USE gradesdb;
 
 DELIMITER //
 CREATE OR REPLACE PROCEDURE p_populate_grados_extra()
@@ -12,8 +13,8 @@ BEGIN
     -- Eliminar datos adicionales si ya existen (hacer el procedimiento idempotente)
     DELETE FROM grades WHERE grade_id >= 36;
     DELETE FROM teaching_loads WHERE group_id >= 4;
-    DELETE FROM group_enrollments WHERE group_id >= 4;
-    DELETE FROM subject_enrollments WHERE subject_id >= 18 OR (student_id >= 6 AND subject_id IN (1, 2, 10));
+    DELETE FROM students_groups WHERE group_id >= 4;
+    DELETE FROM students_subjects WHERE subject_id >= 18 OR (student_id >= 6 AND subject_id IN (1, 2, 10));
     DELETE FROM groups WHERE group_id >= 4;
     DELETE FROM subjects WHERE subject_id >= 18;
 
@@ -44,7 +45,7 @@ BEGIN
         (29, 3, 'Seguridad Informática', 'SEG', 6, 4, 'Optativa');
 
     -- Añadir más grupos para consultas de DISTINCT, COUNT, etc.
-    -- IMPORTANTE: Respetando RN006 (máx. 1 grupo teoría y 2 laboratorio por asignatura)
+    -- IMPORTANTE: Respetando RN06 (máx. 1 grupo teoría y 2 laboratorio por asignatura)
     INSERT INTO groups (group_id, subject_id, group_name, activity, academic_year) VALUES
         -- Grupos para FP (subject_id = 1) - 1 teoría + 2 laboratorio
         (4, 1, 'T1', 'Teoría', 2024),
@@ -74,7 +75,7 @@ BEGIN
 
     -- Matricular estudiantes en asignaturas adicionales (ANTES de añadirlos a grupos)
     -- RN07: Un alumno sólo puede pertenecer a grupos de asignaturas en las que está matriculado
-    INSERT INTO subject_enrollments (student_id, subject_id) VALUES
+    INSERT INTO students_subjects (student_id, subject_id) VALUES
         (6, 1), (7, 1), (8, 1), (9, 1), (10, 1),
         (11, 1), (12, 1), (13, 1), (14, 1), (15, 1),
         (16, 1), (17, 1), (18, 1), (19, 1), (20, 1),
@@ -83,7 +84,7 @@ BEGIN
         (6, 2), (7, 2), (8, 2), (9, 2), (10, 2);
 
     -- Más matrículas en grupos para LEFT JOIN y análisis
-    INSERT INTO group_enrollments (student_id, group_id) VALUES
+    INSERT INTO students_groups (student_id, group_id) VALUES
         -- Estudiantes en grupos de FP (subject_id = 1)
         (6, 4), (7, 4), (8, 4), (9, 4), (10, 4),
         (11, 4), (12, 4), (13, 4), (14, 4), (15, 4),
@@ -98,7 +99,7 @@ BEGIN
         (6, 10), (7, 10), (8, 10), (9, 10), (10, 10),
         (6, 11), (7, 11), (8, 11);
 
-    -- Más cargas docentes (RN003: máximo 2 profesores por grupo)
+    -- Más cargas docentes (RN03: máximo 2 profesores por grupo)
     INSERT INTO teaching_loads (professor_id, group_id, credits) VALUES
         (1, 4, 3.0),
         (2, 5, 1.5),
@@ -131,7 +132,7 @@ BEGIN
         (51, 6, 7, 6.0, 'Primera', 0),
         (52, 7, 7, 7.5, 'Primera', 0),
         (53, 8, 7, 5.5, 'Primera', 0),
-        (54, 9, 7, 8.5, 'Primera', 0),
+        (54, 9, 7, 9.5, 'Primera', 1),
         (55, 10, 7, 7.8, 'Primera', 0),
         (56, 11, 7, 6.2, 'Primera', 0),
         (57, 12, 7, 7.0, 'Primera', 0),

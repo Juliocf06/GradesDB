@@ -260,3 +260,54 @@ SELECT * FROM degrees WHERE degree_name = 'Grado en Ciberseguridad';
 SELECT * FROM subjects WHERE subject_name = 'Redes Neuronales';
 */
 
+-- Sesión A
+
+SELECT @@transaction_isolation;
+
+
+CALL p_populate();
+
+
+UPDATE grades
+SET grade_value = grade_value + 1
+WHERE grade_id = 3;
+
+
+-- Read Commited
+
+CALL p_populate();
+
+UPDATE grades
+SET grade_value = grade_value + 1
+WHERE grade_id = 3;
+
+
+-- Ejercicio 3 Sesion A
+START TRANSACTION;
+UPDATE grades SET grade_value = 9
+WHERE grade_id = 1;
+
+
+
+COMMIT;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
