@@ -291,6 +291,74 @@ WHERE grade_id = 1;
 
 COMMIT;
 
+-- Ejercicio 1
+DELIMITER //
+CREATE OR REPLACE PROCEDURE p_transfer_student(
+    IN p_student_id INT,
+    IN p_old_group_id INT,
+    IN p_new_group_id INT
+)
+BEGIN
+    DECLARE EXIT HANDLER FOR SQLEXCEPTION
+    BEGIN
+        ROLLBACK;
+        RESIGNAL;
+    END;
+    START TRANSACTION;
+    DELETE FROM students_groups
+        WHERE student_id = p_student_id AND group_id = p_old_group_id;
+    INSERT INTO students_groups (student_id, group_id)
+        VALUES (p_student_id, p_new_group_id);
+    COMMIT;
+END //
+DELIMITER ;
+
+CALL p_populate();
+SELECT * FROM students_groups WHERE student_id = 1;
+
+CALL p_transfer_student(18, 3, 2);
+SELECT * FROM students_groups WHERE student_id = 1;
+-- Error
+CALL p_populate();
+CALL p_transfer_student(1, 1, 9999);
+SELECT * FROM students_groups WHERE student_id = 1;
+
+-- Ejercicio 2
+DELIMITER //
+CREATE OR REPLACE PROCEDURE p_update_grade_with_history(
+    IN p_grade_id INT,
+    IN p_new_value DECIMAL(4,2)
+)
+BEGIN
+    DECLARE EXIT HANDLER FOR SQLEXCEPTION
+    BEGIN
+        ROLLBACK;
+        RESIGNAL;
+    END;
+    START TRANSACTION;
+    INSERT INTO grade_history (grade_id, old_value)
+        SELECT grade_id, grade_value FROM grades WHERE grade_id = p_grade_id;
+    UPDATE grades SET grade_value = p_new_value WHERE grade_id = p_grade_id;
+    COMMIT;
+END //
+DELIMITER ;
+	
+-- Caso válido
+CALL p_populate();
+CALL p_update_grade_with_history(3, 7.00);
+
+SELECT grade_id, grade_value FROM grades WHERE grade_id = 3;  -- 7.00
+SELECT * FROM grade_history;                                  -- una fila: grade_id 3, old_value 5.40
+
+-- Caso erróneo: la nota negativa viola ck_grades_rn11_value
+CALL p_populate();
+CALL p_update_grade_with_history(3, -7.5);
+
+SELECT grade_id, grade_value FROM grades WHERE grade_id = 3;  -- sigue en 5.40
+SELECT * FROM grade_history;                                  -- vacío: el ROLLBACK deshizo el INSERT
+
+
+
 
 
 
